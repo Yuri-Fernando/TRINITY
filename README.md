@@ -1,224 +1,473 @@
-# TRINITY – Temporal Regulatory Intelligence Network
+# TRINITY — Temporal Regulatory Intelligence Network
 
-*Real-time regulatory uncertainty monitoring with AI*
+### Real-Time Regulatory Uncertainty Monitoring with AI
 
-## O Que É TRINITY?
+## Status
 
-**TRINITY monitora e quantifica incerteza regulatória em tempo real usando IA.**
+🟢 **Concluído — Projeto de portfólio / Research Engineering**
 
-Coleta documentos de reguladores (Federal Reserve, SEC), extrai sinais de ambiguidade e incerteza, classifica com LLMs e agrega em um índice temporal para risk management.
+Sistema de **Inteligência Artificial para análise e quantificação de incerteza regulatória**, estruturado como um pipeline de processamento de documentos que combina ingestão, NLP, embeddings, classificação por LLM, agregação temporal e visualização.
 
-**Nome:** TRINITY = **T**emporal **R**egulatory **I**ntelligence **N**etwork
+A implementação atual contempla o pipeline principal, notebook exploratório, dashboard em Streamlit, estrutura modular em Python e opções de execução local via script ou Docker.
 
----
-
-## Problema & Solução
-
-**Problema:** Reguladores publicam centenas de documentos/dia. Monitorar manualmente é impossível.
-
-**Solução:** Pipeline automático que:
-1. Coleta documentos regulatórios
-2. Processa com semântica profunda (embeddings)
-3. Classifica incerteza com LLMs
-4. Agrega em índices temporais
-5. Monitora padrões e anomalias
+> **Observação:** integrações e validações externas adicionais, como correlação com VIX, credit spreads e deploy em cloud, permanecem como evoluções futuras.
 
 ---
 
-## Como Funciona (5 Etapas)
+## Sobre o Projeto
 
-### 1. INGESTION
-Coleta dados de:
-- Federal Reserve (comunicados, statements)
-- SEC Edgar (10-K, 10-Q, 8-K)
-- Feeds de notícias econômicas
+O **TRINITY** foi desenvolvido para transformar documentos regulatórios e informações econômicas em sinais estruturados de **incerteza regulatória**.
 
-**Arquivo:** `src/ingestion/regulatory_docs.py`
+O sistema organiza o processamento em cinco etapas principais:
 
-### 2. PREPROCESSING
-Divide documentos em chunks semânticos de ~512 tokens com overlap para preservar contexto.
-
-**Arquivo:** `src/preprocessing/chunking.py`
-
-### 3. EMBEDDINGS
-Converte texto em vetores (384 dims) usando Sentence Transformers. Permite buscas semânticas.
-
-**Arquivo:** `src/embeddings/embedding_generator.py`
-
-### 4. CLASSIFICATION
-Usa GPT-3.5 ou Claude para classificar incerteza regulatória:
-- Detecta linguagem ambígua ("pode", "poderia")
-- Condicionalidade ("se", "desde que")
-- Incompletude ("TBD", "pending")
-- Mudanças de política
-- Novos tópicos regulatórios
-
-**Arquivo:** `src/llm/uncertainty_classifier.py`
-
-**Output:** Score [0-1], confidence, signals, keywords, domínio
-
-### 5. INDEX
-Combina scores com ponderação probabilística:
-```
-Index(t) = Σ(score × confidence × peso_temporal) / Σ(pesos)
+```text
+Ingestion
+   ↓
+Preprocessing
+   ↓
+Embeddings
+   ↓
+LLM Classification
+   ↓
+Temporal Index
 ```
 
-Features:
-- Sub-índices por domínio (credit, market, operational)
-- EMA smoothing
-- Volatility detection
-- Anomaly detection
-
-**Arquivo:** `src/modeling/uncertainty_index.py`
+O resultado é uma série temporal de indicadores que pode ser utilizada para exploração de padrões de incerteza, mudanças regulatórias, volatilidade e possíveis anomalias.
 
 ---
 
-## Quick Start
+## Problema
 
-### 1. Setup Rápido (Windows)
+Instituições regulatórias publicam grandes volumes de documentos que podem conter:
+
+* mudanças de política;
+* linguagem condicional;
+* ambiguidades;
+* decisões pendentes;
+* novos temas regulatórios;
+* alterações de orientação.
+
+A análise manual desses documentos dificulta o acompanhamento contínuo e a consolidação de sinais em uma estrutura quantitativa.
+
+---
+
+## Solução
+
+O TRINITY automatiza o fluxo:
+
+1. Coleta de documentos;
+2. Divisão semântica e preservação de contexto;
+3. Geração de embeddings;
+4. Classificação de sinais de incerteza com LLMs;
+5. Agregação dos scores em índices temporais;
+6. Monitoramento de volatilidade e anomalias;
+7. Disponibilização dos resultados em dashboard.
+
+---
+
+# Arquitetura
+
+```text
+Data Sources
+(Fed / SEC / News)
+        ↓
+Preprocessing & Chunking
+        ↓
+Embeddings Generation
+        ↓
+Vector Store
+(FAISS / ChromaDB)
+        ↓
+LLM Classification
+        ↓
+Probabilistic Scoring
+        ↓
+Temporal Aggregation
+        ↓
+Regulatory Uncertainty Index
+        ↓
+Dashboard / API
+```
+
+---
+
+## Pipeline
+
+### 1. Ingestion
+
+Responsável pela coleta das fontes utilizadas no pipeline.
+
+### Fontes previstas
+
+* Federal Reserve;
+* SEC EDGAR;
+* Notícias econômicas.
+
+**Implementação:**
+
+```text
+src/ingestion/regulatory_docs.py
+```
+
+---
+
+### 2. Preprocessing
+
+Documentos são processados em **chunks semânticos de aproximadamente 512 tokens**, com overlap para preservar contexto entre segmentos.
+
+**Implementação:**
+
+```text
+src/preprocessing/chunking.py
+```
+
+---
+
+### 3. Embeddings
+
+O texto é convertido em representações vetoriais utilizando **Sentence Transformers**.
+
+Configuração principal:
+
+```text
+Model:
+sentence-transformers/all-MiniLM-L6-v2
+```
+
+Dimensão utilizada:
+
+```text
+384 dimensions
+```
+
+Esses embeddings permitem buscas e comparações semânticas entre os documentos processados.
+
+**Implementação:**
+
+```text
+src/embeddings/embedding_generator.py
+```
+
+---
+
+### 4. Classification
+
+A camada de classificação utiliza LLMs para identificar sinais associados à incerteza regulatória.
+
+### Sinais analisados
+
+* Linguagem ambígua;
+* Condicionalidade;
+* Incompletude;
+* Mudanças de política;
+* Novos tópicos regulatórios.
+
+Exemplos:
+
+```text
+"pode"
+"poderia"
+"se"
+"desde que"
+"TBD"
+"pending"
+```
+
+### Output
+
+O classificador produz:
+
+* Score de incerteza;
+* Confidence;
+* Signals;
+* Keywords;
+* Domínio.
+
+**Implementação:**
+
+```text
+src/llm/uncertainty_classifier.py
+```
+
+---
+
+### 5. Temporal Index
+
+Os scores são agregados em uma série temporal utilizando ponderação temporal:
+
+```text
+Index(t) =
+Σ(score × confidence × peso_temporal)
+------------------------------------
+        Σ(pesos)
+```
+
+### Recursos
+
+* Índices por domínio;
+* EMA smoothing;
+* Análise de volatilidade;
+* Detecção de anomalias;
+* Série temporal consolidada.
+
+**Implementação:**
+
+```text
+src/modeling/uncertainty_index.py
+```
+
+---
+
+# Funcionalidades
+
+* Ingestão de documentos regulatórios;
+* Processamento e chunking semântico;
+* Geração de embeddings;
+* Busca vetorial;
+* Classificação de incerteza por LLM;
+* Detecção de ambiguidade;
+* Detecção de condicionalidade;
+* Detecção de mudanças regulatórias;
+* Construção de índice temporal;
+* Subíndices por domínio;
+* EMA smoothing;
+* Análise de volatilidade;
+* Detecção de anomalias;
+* Dashboard interativo em Streamlit;
+* Execução via notebook;
+* Execução via script;
+* Execução via Docker.
+
+---
+
+# Domínios do Índice
+
+A arquitetura prevê subíndices para diferentes áreas:
+
+```text
+Credit
+Market
+Operational
+```
+
+Isso permite analisar a evolução da incerteza por domínio em vez de utilizar somente um indicador agregado.
+
+---
+
+# Dashboard
+
+O projeto utiliza **Streamlit** para disponibilizar uma interface de exploração dos resultados.
+
+Executar:
+
+```bash
+streamlit run dashboard/app.py
+```
+
+Interface:
+
+```text
+http://localhost:8501
+```
+
+O dashboard utiliza os resultados gerados pelo pipeline para apresentar distribuições, séries temporais e análises por domínio.
+
+---
+
+# Outputs
+
+## Dados
+
+```text
+data/processed/index_pipeline.csv
+```
+
+Série temporal principal do índice.
+
+```text
+data/processed/scores_pipeline.csv
+```
+
+Scores brutos por chunk.
+
+```text
+data/embeddings/embeddings.json
+```
+
+Cache das representações vetoriais.
+
+---
+
+## Visualizações
+
+```text
+data/processed/distributions.png
+data/processed/temporal_index.png
+data/processed/domain_analysis.png
+data/processed/high_uncertainty_by_domain.png
+```
+
+### Principais visualizações
+
+* Distribuição dos scores;
+* Evolução temporal do índice;
+* Breakdown por domínio;
+* Eventos com maior nível de incerteza.
+
+---
+
+# Estrutura do Projeto
+
+```text
+TRINITY/
+│
+├── src/
+│   ├── ingestion/
+│   │   └── regulatory_docs.py
+│   │
+│   ├── preprocessing/
+│   │   └── chunking.py
+│   │
+│   ├── embeddings/
+│   │   └── embedding_generator.py
+│   │
+│   ├── llm/
+│   │   └── uncertainty_classifier.py
+│   │
+│   ├── modeling/
+│   │   └── uncertainty_index.py
+│   │
+│   ├── visualization/
+│   │
+│   └── main.py
+│
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   └── embeddings/
+│
+├── notebooks/
+│   └── exploratory_analysis.ipynb
+│
+├── dashboard/
+│   └── app.py
+│
+├── docs/
+│   └── methodology.md
+│
+├── requirements.txt
+├── config.yaml
+├── Dockerfile
+├── .env.example
+└── README.md
+```
+
+---
+
+# Como Executar
+
+## Pré-requisitos
+
+* Python 3.10+
+* pip
+* Jupyter Notebook ou JupyterLab
+* Docker (opcional)
+* Chave de API do provedor LLM utilizado
+
+---
+
+## Opção 1 — Setup rápido no Windows
+
 ```cmd
 run_notebook.bat
 ```
 
-### 2. Setup Manual (Qualquer OS)
+---
+
+## Opção 2 — Instalação manual
+
+### Criar ambiente virtual
+
 ```bash
-# Virtual environment
 python -m venv venv
-source venv/bin/activate  # Linux/Mac: source venv/bin/activate
+```
 
-# Dependências
+Linux/macOS:
+
+```bash
+source venv/bin/activate
+```
+
+Windows:
+
+```cmd
+venv\Scripts\activate
+```
+
+### Instalar dependências
+
+```bash
 pip install -r requirements.txt
+```
 
-# Configurar .env
+### Configurar variáveis
+
+```bash
 cp .env.example .env
-# Editar .env: OPENAI_API_KEY=sk-sua-chave
 ```
 
-### 3. Rodar Pipeline
+Edite o arquivo `.env` conforme o provedor utilizado.
+
+---
+
+# Executar o Pipeline
+
+## Notebook
+
 ```bash
-# Opção A: Notebook (recomendado)
 jupyter notebook notebooks/exploratory_analysis.ipynb
-
-# Opção B: Script
-python src/main.py --mode full
-
-# Opção C: Docker
-docker build -t regulatory-uncertainty-index .
-docker run -e OPENAI_API_KEY=sk-... regulatory-uncertainty-index
 ```
 
-### 4. Ver Dashboard
+O notebook apresenta o fluxo completo de exploração e análise.
+
+---
+
+## Script
+
 ```bash
-streamlit run dashboard/app.py
-# Abre em http://localhost:8501
+python src/main.py --mode full
 ```
 
 ---
 
-## Estrutura do Projeto
+## Docker
 
+Build:
+
+```bash
+docker build -t regulatory-uncertainty-index .
 ```
-src/
-├── ingestion/           # Coleta de dados
-├── preprocessing/       # Limpeza & chunking
-├── embeddings/          # Vetorização
-├── llm/                 # Classificação com IA
-├── modeling/            # Índices temporais
-├── visualization/       # APIs & dashboards
-└── main.py              # Orquestração
 
-data/
-├── raw/                 # Documentos brutos
-├── processed/           # Chunks & scores
-└── embeddings/          # Cache de vetores
+Execução:
 
-notebooks/
-└── exploratory_analysis.ipynb  # Pipeline completo + análise
-
-dashboard/
-└── app.py               # Dashboard Streamlit
-
-docs/
-└── methodology.md       # Detalhes técnicos
-
-requirements.txt         # Dependências
-config.yaml              # Configuração
-Dockerfile               # Container
-.env.example             # Template de env
+```bash
+docker run \
+  -e OPENAI_API_KEY=sk-... \
+  regulatory-uncertainty-index
 ```
 
 ---
 
-## Stack Tecnológico
+# Configuração
 
-| Camada | Tecnologia |
-|--------|-----------|
-| **LLMs** | OpenAI API / Anthropic Claude |
-| **Embeddings** | Sentence Transformers |
-| **Vector Store** | FAISS / ChromaDB |
-| **Data** | Pandas, NumPy, SciPy |
-| **NLP** | LangChain |
-| **DB** | PostgreSQL |
-| **API** | FastAPI |
-| **Dashboard** | Streamlit |
-| **Container** | Docker |
+Arquivo:
 
----
-
-## Outputs Gerados
-
-### Arquivos de Dados
-- `data/processed/index_pipeline.csv` – Série temporal do índice (principal)
-- `data/processed/scores_pipeline.csv` – Scores brutos por chunk
-- `data/embeddings/embeddings.json` – Cache de vetores
-
-### Visualizações
-- `data/processed/distributions.png` – Histogramas de scores
-- `data/processed/temporal_index.png` – Série temporal + EMA
-- `data/processed/domain_analysis.png` – Breakdown por domínio
-- `data/processed/high_uncertainty_by_domain.png` – Top events
-
-### Console
-```
-Score statistics:
-  Mean: 0.45
-  Std Dev: 0.18
-  Min: 0.12
-  Max: 0.89
-
-Index Statistics:
-  Mean: 0.452
-  Std Dev: 0.0234
-  Autocorrelation (lag=1): 0.78
-
-✓ All validation checks passed!
+```text
+config.yaml
 ```
 
----
+Exemplo:
 
-## Casos de Uso
-
-### Risk Management
-"Qual é a incerteza regulatória atual?"
-→ Lê index atual: 0.68 = **MODERATE** → Aumentar provisões
-
-### Trading
-"Há picos de incerteza antes de volatilidade?"
-→ Compara com VIX → Usa como preditor
-
-### Policy Monitoring
-"Qual domínio está mais incerto?"
-→ Credit: 0.72 (HIGH) → Focar em credit risk
-
-### Early Warning
-"Há anomalias?"
-→ 3σ acima da média → Alert automático
-
----
-
-## Configuração
-
-Editar `config.yaml`:
 ```yaml
 pipeline:
   chunk_size: 512
@@ -233,72 +482,26 @@ index:
 sources:
   fed_statements:
     enabled: true
+
   sec_filings:
     enabled: true
+
   news:
     enabled: true
 ```
 
 ---
 
-## Troubleshooting
+# Environment Variables
 
-### "ModuleNotFoundError: No module named 'jupyter'"
-```bash
-pip install jupyter notebook
+Criar:
+
+```text
+.env
 ```
 
-### "OpenAI API Error: 401"
-- Verificar `.env`: `echo $OPENAI_API_KEY` (Linux/Mac)
-- Chave sem espaços extras: `sk-...` (não `sk-... `)
+Exemplo:
 
-### "No module named 'pandas'"
-```bash
-pip install -r requirements.txt
-```
-
-### Notebook não abre no browser
-Copiar URL do terminal: `http://localhost:8888/?token=...`
-
-### Dashboard vazio
-Rodar notebook antes: `jupyter notebook notebooks/exploratory_analysis.ipynb`
-
----
-
-## Validação & Benchmarks
-
-O índice é validado através de:
-
-1. **Event-Based** – Comparação com eventos de mercado conhecidos
-2. **Temporal Consistency** – Autocorrelação esperada: 0.6-0.8
-3. **Drift Detection** – Monitoramento de estabilidade
-4. **Interpretability** – Rastreabilidade até documentos originais
-
----
-
-## Próximos Passos
-
-### Curto Prazo
-1. Integrar dados reais (Fed, SEC APIs)
-2. Fine-tune LLM para domínio regulatório
-3. Validar contra VIX, credit spreads
-
-### Médio Prazo
-1. Deploy em produção (AWS Lambda + RDS)
-2. API REST para queries em tempo real
-3. Dashboard web responsivo
-
-### Longo Prazo
-1. Nowcasting: prever índice com features econômicas
-2. Causal analysis: quais documentos movem o índice?
-3. Multi-language: português, espanhol
-4. Integração com trading systems
-
----
-
-## Environment Variables
-
-Criar `.env`:
 ```bash
 OPENAI_API_KEY=sk-your-api-key-here
 DATABASE_URL=postgresql://user:password@localhost/regulatory_db
@@ -307,60 +510,299 @@ DEBUG=false
 LOG_LEVEL=INFO
 ```
 
-**NUNCA commitar `.env` com chaves reais** (está em `.gitignore`)
+> **Nunca faça commit de chaves reais ou credenciais no repositório.**
+
+Utilize `.env.example` para disponibilizar apenas o template das configurações.
 
 ---
 
-## Deployment
+# Stack Tecnológico
 
-### Docker Local
+| Camada         | Tecnologias                   |
+| -------------- | ----------------------------- |
+| Linguagem      | Python                        |
+| LLM            | OpenAI API · Anthropic Claude |
+| Embeddings     | Sentence Transformers         |
+| Vector Store   | FAISS · ChromaDB              |
+| NLP            | LangChain                     |
+| Dados          | Pandas · NumPy · SciPy        |
+| Banco          | PostgreSQL                    |
+| API            | FastAPI                       |
+| Dashboard      | Streamlit                     |
+| Infraestrutura | Docker                        |
+| Configuração   | YAML · Environment Variables  |
+
+---
+
+# Casos de Uso
+
+A arquitetura foi projetada para explorar aplicações como:
+
+### Risk Management
+
+Monitorar a evolução do índice de incerteza e identificar alterações relevantes no ambiente regulatório.
+
+### Trading Research
+
+Investigar possíveis relações entre variações da incerteza regulatória e indicadores financeiros.
+
+### Policy Monitoring
+
+Identificar domínios regulatórios com maior concentração de sinais de incerteza.
+
+### Early Warning
+
+Detectar mudanças abruptas ou anomalias na série temporal.
+
+> Esses cenários representam possibilidades de aplicação e pesquisa do projeto. Não constituem validação de desempenho financeiro ou recomendação de investimento.
+
+---
+
+# Validação
+
+A metodologia prevista para validação do índice contempla:
+
+### Event-Based Validation
+
+Comparação dos sinais produzidos com eventos regulatórios ou de mercado conhecidos.
+
+### Temporal Consistency
+
+Análise da consistência temporal da série e da autocorrelação.
+
+### Drift Detection
+
+Monitoramento da estabilidade do índice ao longo do tempo.
+
+### Interpretability
+
+Rastreabilidade dos sinais agregados até os documentos e chunks que contribuíram para sua composição.
+
+---
+
+# Resultados e Saídas
+
+O pipeline pode gerar estatísticas como:
+
+```text
+Score statistics:
+  Mean: ...
+  Std Dev: ...
+  Min: ...
+  Max: ...
+
+Index Statistics:
+  Mean: ...
+  Std Dev: ...
+  Autocorrelation: ...
+```
+
+Os valores devem ser interpretados como **resultados da execução específica do pipeline e do conjunto de documentos utilizado**, e não como métricas universais do sistema.
+
+---
+
+# O que este projeto demonstra
+
+* Engenharia de dados aplicada a documentos;
+* NLP e processamento semântico;
+* Embeddings e busca vetorial;
+* Integração de LLMs;
+* Classificação estruturada com modelos de linguagem;
+* Modelagem temporal;
+* Agregação probabilística;
+* Detecção de anomalias;
+* Construção de indicadores quantitativos;
+* Desenvolvimento de dashboards;
+* Organização modular de projetos de Research Engineering;
+* Integração entre IA, dados e análise financeira/regulatória.
+
+---
+
+# Arquitetura de Código
+
+O projeto separa responsabilidades em módulos independentes:
+
+```text
+Ingestion
+   ↓
+Preprocessing
+   ↓
+Embeddings
+   ↓
+LLM Classification
+   ↓
+Modeling
+   ↓
+Visualization
+```
+
+Essa separação permite evoluir individualmente a fonte de dados, modelo de embeddings, provedor LLM, método de agregação e camada de apresentação.
+
+---
+
+# Deployment
+
+## Docker Local
+
 ```bash
 docker build -t regulatory-uncertainty-index .
-docker run -e OPENAI_API_KEY=sk-... regulatory-uncertainty-index
+docker run \
+  -e OPENAI_API_KEY=sk-... \
+  regulatory-uncertainty-index
 ```
 
-### AWS Lambda
+## AWS Lambda
+
+A estrutura contempla uma possibilidade de deployment em AWS Lambda:
+
 ```bash
-pip install -r requirements-lambda.txt -t package/
-cd package && zip -r ../function.zip . && cd ..
-aws lambda create-function --function-name regulatory-uncertainty --runtime python3.10 --zip-file fileb://function.zip
+pip install \
+  -r requirements-lambda.txt \
+  -t package/
+
+cd package
+
+zip -r ../function.zip .
+
+cd ..
+
+aws lambda create-function \
+  --function-name regulatory-uncertainty \
+  --runtime python3.10 \
+  --zip-file fileb://function.zip
 ```
 
-### Kubernetes
+## Kubernetes
+
+Também existe estrutura para evolução do deployment:
+
 ```bash
 kubectl apply -f k8s/deployment.yaml
-kubectl port-forward svc/regulatory-uncertainty 8000:8000
+
+kubectl port-forward \
+  svc/regulatory-uncertainty \
+  8000:8000
+```
+
+> Essas opções representam caminhos de infraestrutura do projeto. O fato de existirem comandos de deployment no README não significa, por si só, que o sistema esteja atualmente publicado nesses ambientes.
+
+---
+
+# Troubleshooting
+
+### `ModuleNotFoundError: No module named 'jupyter'`
+
+```bash
+pip install jupyter notebook
+```
+
+### Erro 401 da OpenAI
+
+Verifique a variável:
+
+```bash
+OPENAI_API_KEY
+```
+
+e confirme que a chave está configurada corretamente.
+
+### `No module named 'pandas'`
+
+```bash
+pip install -r requirements.txt
+```
+
+### Notebook não abre no navegador
+
+Utilize a URL informada pelo terminal:
+
+```text
+http://localhost:8888/?token=...
+```
+
+### Dashboard vazio
+
+Execute o pipeline/notebook antes de abrir o dashboard:
+
+```bash
+jupyter notebook notebooks/exploratory_analysis.ipynb
 ```
 
 ---
 
-## Arquitetura
+# Roadmap
 
-```
-Data Sources (Fed, SEC, News)
-        ↓
-    Preprocessing & Chunking
-        ↓
-    Embeddings Generation
-        ↓
-    Vector Database (FAISS)
-        ↓
-    LLM Classification
-        ↓
-    Probabilistic Scoring
-        ↓
-    Temporal Aggregation
-        ↓
-    Regulatory Uncertainty Index
-        ↓
-    Dashboard & API Monitoring
-```
+## Próximas evoluções
+
+### Dados e Modelagem
+
+* Integração mais ampla com APIs do Federal Reserve;
+* Integração com SEC EDGAR;
+* Novas fontes de notícias econômicas;
+* Fine-tuning de LLMs para o domínio regulatório;
+* Avaliação mais robusta do índice.
+
+### Validação Quantitativa
+
+* Comparação com VIX;
+* Credit spreads;
+* Eventos macroeconômicos;
+* Estudos de correlação;
+* Backtesting de sinais;
+* Análise de estabilidade temporal.
+
+### Engenharia
+
+* API REST para consulta em tempo real;
+* Dashboard web mais completo;
+* Deployment em AWS;
+* Processamento contínuo;
+* Monitoramento do pipeline;
+* Expansão para múltiplos idiomas.
+
+### Pesquisa
+
+* Nowcasting;
+* Análise causal;
+* Identificação dos documentos que mais influenciam o índice;
+* Integração experimental com sistemas de decisão e pesquisa quantitativa.
 
 ---
 
-## Git History
+# Limitações
 
-```
+* O índice depende da qualidade e cobertura das fontes de dados;
+* A classificação de incerteza depende do modelo LLM utilizado;
+* Mudanças de modelo podem alterar os scores produzidos;
+* Correlação com indicadores financeiros ainda requer validação específica;
+* O índice não deve ser interpretado isoladamente como indicador financeiro ou recomendação de investimento;
+* A qualidade dos resultados depende da configuração temporal, corpus e parâmetros utilizados.
+
+---
+
+# Referências Técnicas
+
+### Documentação
+
+* `docs/methodology.md`
+
+### Código
+
+* `src/`
+
+### Notebook
+
+* `notebooks/exploratory_analysis.ipynb`
+
+Esses componentes concentram a metodologia, implementação e fluxo de experimentação do projeto.
+
+---
+
+# Histórico do Desenvolvimento
+
+Principais etapas registradas no desenvolvimento:
+
+```text
 7af225f feat: add project overview and streamlit dashboard
 da46f4e refactor: integrate notebook with complete pipeline from src
 1d8aff9 docs: add notebook setup and execution guide
@@ -371,33 +813,20 @@ c928448 docs: add getting started guide
 
 ---
 
-## Métricas de Sucesso
+# Licença
 
-- ✓ Precision: 85%+ (classificação de incerteza)
-- ✓ Recall: 70%+ (cobertura de sinais)
-- ✓ Correlation com VIX: 0.6+
-- ✓ Latência: <5 min (novos docs → índice)
-- ✓ Uptime: 99.9%
+MIT License.
 
 ---
 
-## Referências Técnicas
+# Autor
 
-- **Documento Completo:** `docs/methodology.md`
-- **Stack Detalhado:** Veja seção "Stack Tecnológico"
-- **Código:** `src/` com módulos auto-documentados
-- **Notebook:** `notebooks/exploratory_analysis.ipynb` (melhor forma de começar)
+**Yuri Fernando Dubbern**
 
----
+AI/ML Engineer · Generative AI · Data Engineering · Research Engineering
 
-## Licença
-
-MIT
-
-## Autor
-
-Yuri Dubbern
+[LinkedIn](https://www.linkedin.com/in/yuridubbern) · [GitHub](https://github.com/Yuri-Fernando) · [Lattes](http://lattes.cnpq.br/7151392692642166) · [Linktree](https://linktr.ee/yuri.f.dubbern)
 
 ---
 
-**Built with research engineering patterns para sistemas IA production-ready.**
+> **TRINITY é um projeto de pesquisa aplicada em IA, NLP e modelagem quantitativa, desenvolvido para transformar informação regulatória não estruturada em sinais analisáveis e rastreáveis.**
