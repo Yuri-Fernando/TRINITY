@@ -4,7 +4,7 @@
 
 > *Real-Time Regulatory Uncertainty Monitoring with AI* — monitoramento de incerteza regulatória em tempo real com IA.
 
-![license](https://img.shields.io/badge/license-n%C3%A3o%20definida-4a5563)
+![license](https://img.shields.io/badge/license-MIT-4a5563)
 
 ## Status
 
@@ -844,4 +844,4 @@ Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 ## Licença
 
-Sem licença definida no repositório; todos os direitos reservados ao autor. (A versão anterior deste README citava "MIT License", mas não há arquivo `LICENSE` no repositório.)
+MIT — ver [LICENSE](LICENSE).
