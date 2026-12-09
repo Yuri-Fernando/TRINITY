@@ -1,6 +1,10 @@
-# TRINITY — Temporal Regulatory Intelligence Network
+# 🏛️ TRINITY (Temporal Regulatory Intelligence Network) — monitoramento de incerteza regulatória com IA, de documentos a um índice temporal
 
-### Real-Time Regulatory Uncertainty Monitoring with AI
+### Python · NLP · Embeddings · LLM (OpenAI) · pandas · Streamlit · Jupyter · Docker
+
+> *Real-Time Regulatory Uncertainty Monitoring with AI* — monitoramento de incerteza regulatória em tempo real com IA.
+
+![license](https://img.shields.io/badge/license-n%C3%A3o%20definida-4a5563)
 
 ## Status
 
@@ -14,7 +18,7 @@ A implementação atual contempla o pipeline principal, notebook exploratório, 
 
 ---
 
-## Sobre o Projeto
+## Descrição / Contexto
 
 O **TRINITY** foi desenvolvido para transformar documentos regulatórios e informações econômicas em sinais estruturados de **incerteza regulatória**.
 
@@ -51,7 +55,7 @@ A análise manual desses documentos dificulta o acompanhamento contínuo e a con
 
 ---
 
-## Solução
+## 🎯 Solução
 
 O TRINITY automatiza o fluxo:
 
@@ -65,7 +69,7 @@ O TRINITY automatiza o fluxo:
 
 ---
 
-# Arquitetura
+## 🏗️ Arquitetura
 
 ```text
 Data Sources
@@ -91,13 +95,13 @@ Dashboard / API
 
 ---
 
-## Pipeline
+### Pipeline
 
-### 1. Ingestion
+#### 1. Ingestion
 
 Responsável pela coleta das fontes utilizadas no pipeline.
 
-### Fontes previstas
+#### Fontes previstas
 
 * Federal Reserve;
 * SEC EDGAR;
@@ -111,7 +115,7 @@ src/ingestion/regulatory_docs.py
 
 ---
 
-### 2. Preprocessing
+#### 2. Preprocessing
 
 Documentos são processados em **chunks semânticos de aproximadamente 512 tokens**, com overlap para preservar contexto entre segmentos.
 
@@ -123,7 +127,7 @@ src/preprocessing/chunking.py
 
 ---
 
-### 3. Embeddings
+#### 3. Embeddings
 
 O texto é convertido em representações vetoriais utilizando **Sentence Transformers**.
 
@@ -150,11 +154,11 @@ src/embeddings/embedding_generator.py
 
 ---
 
-### 4. Classification
+#### 4. Classification
 
 A camada de classificação utiliza LLMs para identificar sinais associados à incerteza regulatória.
 
-### Sinais analisados
+#### Sinais analisados
 
 * Linguagem ambígua;
 * Condicionalidade;
@@ -173,7 +177,7 @@ Exemplos:
 "pending"
 ```
 
-### Output
+#### Output
 
 O classificador produz:
 
@@ -191,7 +195,7 @@ src/llm/uncertainty_classifier.py
 
 ---
 
-### 5. Temporal Index
+#### 5. Temporal Index
 
 Os scores são agregados em uma série temporal utilizando ponderação temporal:
 
@@ -202,7 +206,7 @@ Index(t) =
         Σ(pesos)
 ```
 
-### Recursos
+#### Recursos
 
 * Índices por domínio;
 * EMA smoothing;
@@ -218,7 +222,7 @@ src/modeling/uncertainty_index.py
 
 ---
 
-# Funcionalidades
+## ⚙️ Funcionalidades
 
 * Ingestão de documentos regulatórios;
 * Processamento e chunking semântico;
@@ -240,7 +244,7 @@ src/modeling/uncertainty_index.py
 
 ---
 
-# Domínios do Índice
+## Domínios do Índice
 
 A arquitetura prevê subíndices para diferentes áreas:
 
@@ -254,7 +258,7 @@ Isso permite analisar a evolução da incerteza por domínio em vez de utilizar 
 
 ---
 
-# Dashboard
+## Dashboard
 
 O projeto utiliza **Streamlit** para disponibilizar uma interface de exploração dos resultados.
 
@@ -274,9 +278,9 @@ O dashboard utiliza os resultados gerados pelo pipeline para apresentar distribu
 
 ---
 
-# Outputs
+## Outputs
 
-## Dados
+### Dados
 
 ```text
 data/processed/index_pipeline.csv
@@ -298,7 +302,7 @@ Cache das representações vetoriais.
 
 ---
 
-## Visualizações
+### Visualizações
 
 ```text
 data/processed/distributions.png
@@ -307,7 +311,7 @@ data/processed/domain_analysis.png
 data/processed/high_uncertainty_by_domain.png
 ```
 
-### Principais visualizações
+#### Principais visualizações
 
 * Distribuição dos scores;
 * Evolução temporal do índice;
@@ -316,7 +320,7 @@ data/processed/high_uncertainty_by_domain.png
 
 ---
 
-# Estrutura do Projeto
+## 📁 Estrutura do repositório
 
 ```text
 TRINITY/
@@ -362,11 +366,13 @@ TRINITY/
 └── README.md
 ```
 
+Também versionados na raiz: [`EXPLICACAO_PROJETO.md`](EXPLICACAO_PROJETO.md), [`TRINITY_OVERVIEW.md`](TRINITY_OVERVIEW.md), [`generate_demo_data.py`](generate_demo_data.py), [`run_notebook.bat`](run_notebook.bat) e [`run_notebook.sh`](run_notebook.sh). As subpastas `data/raw/`, `data/processed/` e os JSON de `data/embeddings/` estão no `.gitignore` (gerados na execução; `generate_demo_data.py` popula dados de exemplo).
+
 ---
 
-# Como Executar
+## ▶️ Como rodar localmente
 
-## Pré-requisitos
+### Pré-requisitos
 
 * Python 3.10+
 * pip
@@ -376,7 +382,7 @@ TRINITY/
 
 ---
 
-## Opção 1 — Setup rápido no Windows
+### Opção 1 — Setup rápido no Windows
 
 ```cmd
 run_notebook.bat
@@ -384,9 +390,9 @@ run_notebook.bat
 
 ---
 
-## Opção 2 — Instalação manual
+### Opção 2 — Instalação manual
 
-### Criar ambiente virtual
+#### Criar ambiente virtual
 
 ```bash
 python -m venv venv
@@ -404,13 +410,13 @@ Windows:
 venv\Scripts\activate
 ```
 
-### Instalar dependências
+#### Instalar dependências
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Configurar variáveis
+#### Configurar variáveis
 
 ```bash
 cp .env.example .env
@@ -420,9 +426,9 @@ Edite o arquivo `.env` conforme o provedor utilizado.
 
 ---
 
-# Executar o Pipeline
+## Executar o Pipeline
 
-## Notebook
+### Notebook
 
 ```bash
 jupyter notebook notebooks/exploratory_analysis.ipynb
@@ -432,7 +438,7 @@ O notebook apresenta o fluxo completo de exploração e análise.
 
 ---
 
-## Script
+### Script
 
 ```bash
 python src/main.py --mode full
@@ -440,7 +446,7 @@ python src/main.py --mode full
 
 ---
 
-## Docker
+### Docker
 
 Build:
 
@@ -458,7 +464,7 @@ docker run \
 
 ---
 
-# Configuração
+## Configuração
 
 Arquivo:
 
@@ -492,7 +498,7 @@ sources:
 
 ---
 
-# Environment Variables
+## Environment Variables
 
 Criar:
 
@@ -516,7 +522,7 @@ Utilize `.env.example` para disponibilizar apenas o template das configurações
 
 ---
 
-# Stack Tecnológico
+## 🛠️ Tecnologias
 
 | Camada         | Tecnologias                   |
 | -------------- | ----------------------------- |
@@ -534,23 +540,23 @@ Utilize `.env.example` para disponibilizar apenas o template das configurações
 
 ---
 
-# Casos de Uso
+## 🚀 Aplicações — Casos de Uso
 
 A arquitetura foi projetada para explorar aplicações como:
 
-### Risk Management
+#### Risk Management
 
 Monitorar a evolução do índice de incerteza e identificar alterações relevantes no ambiente regulatório.
 
-### Trading Research
+#### Trading Research
 
 Investigar possíveis relações entre variações da incerteza regulatória e indicadores financeiros.
 
-### Policy Monitoring
+#### Policy Monitoring
 
 Identificar domínios regulatórios com maior concentração de sinais de incerteza.
 
-### Early Warning
+#### Early Warning
 
 Detectar mudanças abruptas ou anomalias na série temporal.
 
@@ -558,29 +564,29 @@ Detectar mudanças abruptas ou anomalias na série temporal.
 
 ---
 
-# Validação
+## 🧠 Validação
 
 A metodologia prevista para validação do índice contempla:
 
-### Event-Based Validation
+#### Event-Based Validation
 
 Comparação dos sinais produzidos com eventos regulatórios ou de mercado conhecidos.
 
-### Temporal Consistency
+#### Temporal Consistency
 
 Análise da consistência temporal da série e da autocorrelação.
 
-### Drift Detection
+#### Drift Detection
 
 Monitoramento da estabilidade do índice ao longo do tempo.
 
-### Interpretability
+#### Interpretability
 
 Rastreabilidade dos sinais agregados até os documentos e chunks que contribuíram para sua composição.
 
 ---
 
-# Resultados e Saídas
+## 📊 Resultados e Saídas
 
 O pipeline pode gerar estatísticas como:
 
@@ -601,7 +607,7 @@ Os valores devem ser interpretados como **resultados da execução específica d
 
 ---
 
-# O que este projeto demonstra
+## O que este projeto demonstra
 
 * Engenharia de dados aplicada a documentos;
 * NLP e processamento semântico;
@@ -618,7 +624,7 @@ Os valores devem ser interpretados como **resultados da execução específica d
 
 ---
 
-# Arquitetura de Código
+## Arquitetura de Código
 
 O projeto separa responsabilidades em módulos independentes:
 
@@ -640,9 +646,9 @@ Essa separação permite evoluir individualmente a fonte de dados, modelo de emb
 
 ---
 
-# Deployment
+## Deployment
 
-## Docker Local
+### Docker Local
 
 ```bash
 docker build -t regulatory-uncertainty-index .
@@ -651,7 +657,7 @@ docker run \
   regulatory-uncertainty-index
 ```
 
-## AWS Lambda
+### AWS Lambda
 
 A estrutura contempla uma possibilidade de deployment em AWS Lambda:
 
@@ -672,7 +678,7 @@ aws lambda create-function \
   --zip-file fileb://function.zip
 ```
 
-## Kubernetes
+### Kubernetes
 
 Também existe estrutura para evolução do deployment:
 
@@ -688,15 +694,15 @@ kubectl port-forward \
 
 ---
 
-# Troubleshooting
+## Troubleshooting
 
-### `ModuleNotFoundError: No module named 'jupyter'`
+#### `ModuleNotFoundError: No module named 'jupyter'`
 
 ```bash
 pip install jupyter notebook
 ```
 
-### Erro 401 da OpenAI
+#### Erro 401 da OpenAI
 
 Verifique a variável:
 
@@ -706,13 +712,13 @@ OPENAI_API_KEY
 
 e confirme que a chave está configurada corretamente.
 
-### `No module named 'pandas'`
+#### `No module named 'pandas'`
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Notebook não abre no navegador
+#### Notebook não abre no navegador
 
 Utilize a URL informada pelo terminal:
 
@@ -720,7 +726,7 @@ Utilize a URL informada pelo terminal:
 http://localhost:8888/?token=...
 ```
 
-### Dashboard vazio
+#### Dashboard vazio
 
 Execute o pipeline/notebook antes de abrir o dashboard:
 
@@ -730,11 +736,11 @@ jupyter notebook notebooks/exploratory_analysis.ipynb
 
 ---
 
-# Roadmap
+## 🗺️ Roadmap
 
-## Próximas evoluções
+### Próximas evoluções
 
-### Dados e Modelagem
+#### Dados e Modelagem
 
 * Integração mais ampla com APIs do Federal Reserve;
 * Integração com SEC EDGAR;
@@ -742,7 +748,7 @@ jupyter notebook notebooks/exploratory_analysis.ipynb
 * Fine-tuning de LLMs para o domínio regulatório;
 * Avaliação mais robusta do índice.
 
-### Validação Quantitativa
+#### Validação Quantitativa
 
 * Comparação com VIX;
 * Credit spreads;
@@ -751,7 +757,7 @@ jupyter notebook notebooks/exploratory_analysis.ipynb
 * Backtesting de sinais;
 * Análise de estabilidade temporal.
 
-### Engenharia
+#### Engenharia
 
 * API REST para consulta em tempo real;
 * Dashboard web mais completo;
@@ -760,7 +766,7 @@ jupyter notebook notebooks/exploratory_analysis.ipynb
 * Monitoramento do pipeline;
 * Expansão para múltiplos idiomas.
 
-### Pesquisa
+#### Pesquisa
 
 * Nowcasting;
 * Análise causal;
@@ -769,7 +775,7 @@ jupyter notebook notebooks/exploratory_analysis.ipynb
 
 ---
 
-# Limitações
+## ⚠️ Limitações
 
 * O índice depende da qualidade e cobertura das fontes de dados;
 * A classificação de incerteza depende do modelo LLM utilizado;
@@ -780,25 +786,27 @@ jupyter notebook notebooks/exploratory_analysis.ipynb
 
 ---
 
-# Referências Técnicas
+## 📚 Documentação — Referências Técnicas
 
-### Documentação
+#### Documentação
 
-* `docs/methodology.md`
+* [`docs/methodology.md`](docs/methodology.md)
+* [`EXPLICACAO_PROJETO.md`](EXPLICACAO_PROJETO.md)
+* [`TRINITY_OVERVIEW.md`](TRINITY_OVERVIEW.md)
 
-### Código
+#### Código
 
 * `src/`
 
-### Notebook
+#### Notebook
 
-* `notebooks/exploratory_analysis.ipynb`
+* [`notebooks/exploratory_analysis.ipynb`](notebooks/exploratory_analysis.ipynb)
 
 Esses componentes concentram a metodologia, implementação e fluxo de experimentação do projeto.
 
 ---
 
-# Histórico do Desenvolvimento
+## 🕓 Histórico do Desenvolvimento
 
 Principais etapas registradas no desenvolvimento:
 
@@ -813,20 +821,27 @@ c928448 docs: add getting started guide
 
 ---
 
-# Licença
-
-MIT License.
+> **TRINITY é um projeto de pesquisa aplicada em IA, NLP e modelagem quantitativa, desenvolvido para transformar informação regulatória não estruturada em sinais analisáveis e rastreáveis.**
 
 ---
 
-# Autor
+## Status
+
+🟢 **Concluído — projeto de portfólio / Research Engineering.** Pipeline principal, notebook exploratório, dashboard Streamlit e execução local via script ou Docker implementados; correlação com VIX, credit spreads e deploy em cloud permanecem como evoluções futuras.
+
+---
+
+## 🤖 Autor
 
 **Yuri Fernando Dubbern**
 
-AI/ML Engineer · Generative AI · Data Engineering · Research Engineering
+Engenharia Elétrica · Ciência da Computação · Inteligência Artificial ·
+Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 [LinkedIn](https://www.linkedin.com/in/yuridubbern) · [GitHub](https://github.com/Yuri-Fernando) · [Lattes](http://lattes.cnpq.br/7151392692642166) · [Linktree](https://linktr.ee/yuri.f.dubbern)
 
 ---
 
-> **TRINITY é um projeto de pesquisa aplicada em IA, NLP e modelagem quantitativa, desenvolvido para transformar informação regulatória não estruturada em sinais analisáveis e rastreáveis.**
+## Licença
+
+Sem licença definida no repositório; todos os direitos reservados ao autor. (A versão anterior deste README citava "MIT License", mas não há arquivo `LICENSE` no repositório.)
