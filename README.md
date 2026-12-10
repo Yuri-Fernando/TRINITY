@@ -24,16 +24,14 @@ O **TRINITY** foi desenvolvido para transformar documentos regulatórios e infor
 
 O sistema organiza o processamento em cinco etapas principais:
 
-```text
-Ingestion
-   ↓
-Preprocessing
-   ↓
-Embeddings
-   ↓
-LLM Classification
-   ↓
-Temporal Index
+```mermaid
+flowchart LR
+    n1["Ingestion"]
+    n2["Preprocessing"]
+    n3["Embeddings"]
+    n4["LLM Classification"]
+    n5["Temporal Index"]
+    n1 --> n2 --> n3 --> n4 --> n5
 ```
 
 O resultado é uma série temporal de indicadores que pode ser utilizada para exploração de padrões de incerteza, mudanças regulatórias, volatilidade e possíveis anomalias.
@@ -71,26 +69,18 @@ O TRINITY automatiza o fluxo:
 
 ## 🏗️ Arquitetura
 
-```text
-Data Sources
-(Fed / SEC / News)
-        ↓
-Preprocessing & Chunking
-        ↓
-Embeddings Generation
-        ↓
-Vector Store
-(FAISS / ChromaDB)
-        ↓
-LLM Classification
-        ↓
-Probabilistic Scoring
-        ↓
-Temporal Aggregation
-        ↓
-Regulatory Uncertainty Index
-        ↓
-Dashboard / API
+```mermaid
+flowchart TB
+    n1["Data Sources<br/>(Fed / SEC / News)"]
+    n2["Preprocessing & Chunking"]
+    n3["Embeddings Generation"]
+    n4["Vector Store<br/>(FAISS / ChromaDB)"]
+    n5["LLM Classification"]
+    n6["Probabilistic Scoring"]
+    n7["Temporal Aggregation"]
+    n8["Regulatory Uncertainty Index"]
+    n9["Dashboard / API"]
+    n1 --> n2 --> n3 --> n4 --> n5 --> n6 --> n7 --> n8 --> n9
 ```
 
 ---
@@ -628,18 +618,15 @@ Os valores devem ser interpretados como **resultados da execução específica d
 
 O projeto separa responsabilidades em módulos independentes:
 
-```text
-Ingestion
-   ↓
-Preprocessing
-   ↓
-Embeddings
-   ↓
-LLM Classification
-   ↓
-Modeling
-   ↓
-Visualization
+```mermaid
+flowchart TB
+    n1["Ingestion"]
+    n2["Preprocessing"]
+    n3["Embeddings"]
+    n4["LLM Classification"]
+    n5["Modeling"]
+    n6["Visualization"]
+    n1 --> n2 --> n3 --> n4 --> n5 --> n6
 ```
 
 Essa separação permite evoluir individualmente a fonte de dados, modelo de embeddings, provedor LLM, método de agregação e camada de apresentação.
