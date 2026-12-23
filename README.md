@@ -316,19 +316,19 @@ data/processed/high_uncertainty_by_domain.png
 ```text
 TRINITY/
 ├── src/
-│   ├── ingestion/          # regulatory_docs.py: documentos regulatórios
-│   ├── preprocessing/      # chunking.py: segmentação do texto
-│   ├── embeddings/         # embedding_generator.py
-│   ├── llm/                # uncertainty_classifier.py
-│   ├── modeling/           # uncertainty_index.py: índice de incerteza
-│   ├── utils/ · visualization/  # pacotes ainda sem módulos
-│   └── main.py             # ponto de entrada
-├── dashboard/              # app.py
-├── notebooks/              # exploratory_analysis.ipynb
-├── docs/                   # methodology.md
-├── generate_demo_data.py   # popula dados de exemplo
+│   ├── ingestion/                      # regulatory_docs.py: documentos regulatórios
+│   ├── preprocessing/                  # chunking.py: segmentação do texto
+│   ├── embeddings/                     # embedding_generator.py
+│   ├── llm/                            # uncertainty_classifier.py
+│   ├── modeling/                       # uncertainty_index.py: índice de incerteza
+│   ├── utils/ · visualization/         # pacotes ainda sem módulos
+│   └── main.py                         # ponto de entrada
+├── dashboard/                          # app.py
+├── notebooks/                          # exploratory_analysis.ipynb
+├── docs/                               # methodology.md
+├── generate_demo_data.py               # popula dados de exemplo
 ├── run_notebook.bat · run_notebook.sh  # atalhos para o notebook
-└── config.yaml · requirements.txt · Dockerfile · .env.example · EXPLICACAO_PROJETO.md · TRINITY_OVERVIEW.md · LICENSE
+└── EXPLICACAO_PROJETO.md · TRINITY_OVERVIEW.md · config.yaml · requirements.txt · Dockerfile
 ```
 
 Não versionado (ver [`.gitignore`](.gitignore)): `data/raw/`, `data/processed/` e os JSON de `data/embeddings/` (gerados na execução), logs, caches e ambientes virtuais.
