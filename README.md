@@ -71,16 +71,17 @@ O TRINITY automatiza o fluxo:
 
 ```mermaid
 flowchart TB
-    n1["Data Sources<br/>(Fed / SEC / News)"]
-    n2["Preprocessing & Chunking"]
-    n3["Embeddings Generation"]
-    n4["Vector Store<br/>(FAISS / ChromaDB)"]
-    n5["LLM Classification"]
-    n6["Probabilistic Scoring"]
-    n7["Temporal Aggregation"]
-    n8["Regulatory Uncertainty Index"]
-    n9["Dashboard / API"]
-    n1 --> n2 --> n3 --> n4 --> n5 --> n6 --> n7 --> n8 --> n9
+    subgraph R1[" "]
+        direction LR
+        n1["Data Sources<br/>(Fed / SEC / News)"] --> n2["Preprocessing & Chunking"] --> n3["Embeddings Generation"] --> n4["Vector Store<br/>(FAISS / ChromaDB)"] --> n5["LLM Classification"]
+    end
+    subgraph R2[" "]
+        direction LR
+        n6["Probabilistic Scoring"] --> n7["Temporal Aggregation"] --> n8["Regulatory Uncertainty Index"] --> n9["Dashboard / API"]
+    end
+    R1 --> R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
 ```
 
 ---
@@ -314,49 +315,23 @@ data/processed/high_uncertainty_by_domain.png
 
 ```text
 TRINITY/
-│
 ├── src/
-│   ├── ingestion/
-│   │   └── regulatory_docs.py
-│   │
-│   ├── preprocessing/
-│   │   └── chunking.py
-│   │
-│   ├── embeddings/
-│   │   └── embedding_generator.py
-│   │
-│   ├── llm/
-│   │   └── uncertainty_classifier.py
-│   │
-│   ├── modeling/
-│   │   └── uncertainty_index.py
-│   │
-│   ├── visualization/
-│   │
-│   └── main.py
-│
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── embeddings/
-│
-├── notebooks/
-│   └── exploratory_analysis.ipynb
-│
-├── dashboard/
-│   └── app.py
-│
-├── docs/
-│   └── methodology.md
-│
-├── requirements.txt
-├── config.yaml
-├── Dockerfile
-├── .env.example
-└── README.md
+│   ├── ingestion/          # regulatory_docs.py: documentos regulatórios
+│   ├── preprocessing/      # chunking.py: segmentação do texto
+│   ├── embeddings/         # embedding_generator.py
+│   ├── llm/                # uncertainty_classifier.py
+│   ├── modeling/           # uncertainty_index.py: índice de incerteza
+│   ├── utils/ · visualization/  # pacotes ainda sem módulos
+│   └── main.py             # ponto de entrada
+├── dashboard/              # app.py
+├── notebooks/              # exploratory_analysis.ipynb
+├── docs/                   # methodology.md
+├── generate_demo_data.py   # popula dados de exemplo
+├── run_notebook.bat · run_notebook.sh  # atalhos para o notebook
+└── config.yaml · requirements.txt · Dockerfile · .env.example · EXPLICACAO_PROJETO.md · TRINITY_OVERVIEW.md · LICENSE
 ```
 
-Também versionados na raiz: [`EXPLICACAO_PROJETO.md`](EXPLICACAO_PROJETO.md), [`TRINITY_OVERVIEW.md`](TRINITY_OVERVIEW.md), [`generate_demo_data.py`](generate_demo_data.py), [`run_notebook.bat`](run_notebook.bat) e [`run_notebook.sh`](run_notebook.sh). As subpastas `data/raw/`, `data/processed/` e os JSON de `data/embeddings/` estão no `.gitignore` (gerados na execução; `generate_demo_data.py` popula dados de exemplo).
+Não versionado (ver [`.gitignore`](.gitignore)): `data/raw/`, `data/processed/` e os JSON de `data/embeddings/` (gerados na execução), logs, caches e ambientes virtuais.
 
 ---
 
@@ -619,14 +594,8 @@ Os valores devem ser interpretados como **resultados da execução específica d
 O projeto separa responsabilidades em módulos independentes:
 
 ```mermaid
-flowchart TB
-    n1["Ingestion"]
-    n2["Preprocessing"]
-    n3["Embeddings"]
-    n4["LLM Classification"]
-    n5["Modeling"]
-    n6["Visualization"]
-    n1 --> n2 --> n3 --> n4 --> n5 --> n6
+flowchart LR
+    n1["Ingestion"] --> n2["Preprocessing"] --> n3["Embeddings"] --> n4["LLM Classification"] --> n5["Modeling"] --> n6["Visualization"]
 ```
 
 Essa separação permite evoluir individualmente a fonte de dados, modelo de embeddings, provedor LLM, método de agregação e camada de apresentação.
